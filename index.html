@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OceanGuard AI | Marine Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============= PAGE 1: INTRO ============= -->
+<div id="intro-screen">
+
+  <div class="intro-bg">
+    <div class="golden-beam gb1"></div>
+    <div class="golden-beam gb2"></div>
+    <div class="golden-beam gb3"></div>
+    <div class="golden-beam gb4"></div>
+    <div class="golden-beam gb5"></div>
+    <div class="caustics"></div>
+  </div>
+
+  <div class="bubbles">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="fish-layer">
+    <div class="fish f1">🐟</div>
+    <div class="fish f2">🐠</div>
+    <div class="fish f3">🐡</div>
+    <div class="fish f4">🦑</div>
+    <div class="fish f5">🐟</div>
+    <div class="fish f6">🐠</div>
+    <div class="fish f7">🪼</div>
+    <div class="fish f8">🐋</div>
+    <div class="fish f9">🐬</div>
+    <div class="fish f10">🦈</div>
+  </div>
+
+  <div class="intro-content">
+    <div class="intro-badge">◈ MARINE ECOSYSTEM INTELLIGENCE SYSTEM v2.4 ◈</div>
+    <h1 class="hero-title">Samudraa<span class="thin"></span></h1>
+    <p class="hero-sub">PRESERVING THE BLUE &nbsp;·&nbsp; PROTECTING THE FUTURE</p>
+
+    <div class="stats-row">
+      <div class="stat-item">
+        <span class="stat-num" id="stat1">0</span>
+        <span class="stat-lbl">ZONES MONITORED</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="stat2">0</span>
+        <span class="stat-lbl">SPECIES TRACKED</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="stat3">0%</span>
+        <span class="stat-lbl">AI ACCURACY</span>
+      </div>
+    </div>
+
+    <button class="btn-launch" onclick="launchDashboard()">LAUNCH TERMINAL &nbsp;▶</button>
+    <p class="hint-text">Enter the Marine Intelligence Dashboard</p>
+  </div>
+
+</div>
+
+<!-- ============= PAGE 2: DASHBOARD ============= -->
+<div id="dashboard" class="hidden">
+
+  <div class="dash-bg"></div>
+  <div class="dash-bubbles">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <nav class="dash-nav">
+    <div class="nav-logo">⬡ SAMUDRAA<span class="logo-ai"> AI</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('monitor',this)">🗺 MONITOR</button>
+      <button class="nav-tab" onclick="switchTab('analytics',this)">📊 ANALYTICS</button>
+      <button class="nav-tab report-tab" onclick="goReport()">📝 REPORT</button>
+    </div>
+    <div class="nav-right">
+      <span class="live-dot"></span>
+      <span class="live-text">SYSTEMS ONLINE</span>
+      <button class="btn-exit-sm" onclick="exitDash()">✕ EXIT</button>
+    </div>
+  </nav>
+
+  <div class="alert-ticker">
+    <span class="ticker-label">⚠ LIVE ALERTS</span>
+    <div class="ticker-wrap">
+      <span class="ticker-content">
+        CRITICAL: Oil spill detected near Gulf of Mexico &nbsp;—&nbsp;
+        Coral bleaching alert: Great Barrier Reef sector 4B &nbsp;—&nbsp;
+        Overfishing warning: Bay of Bengal &nbsp;—&nbsp;
+        Plastic gyre expanding in North Pacific &nbsp;—&nbsp;
+        Chemical discharge near Mumbai coast &nbsp;—&nbsp;
+        Species count drop 12% in Indian Ocean sector &nbsp;—&nbsp;
+        Thermal anomaly: 2.3°C above seasonal baseline &nbsp;—&nbsp;
+      </span>
+    </div>
+  </div>
+
+  <!-- MONITOR TAB -->
+  <div class="tab-panel" id="tab-monitor">
+    <div class="monitor-grid">
+
+      <div class="card map-card">
+        <div class="card-header">
+          <span class="card-title">🗺 MARINE INTELLIGENCE MAP</span>
+          <div class="card-controls">
+            <button class="ctrl-btn active" onclick="setMapLayer('all',this)">ALL</button>
+            <button class="ctrl-btn" onclick="setMapLayer('pollution',this)">POLLUTION</button>
+            <button class="ctrl-btn" onclick="setMapLayer('bio',this)">BIODIVERSITY</button>
+            <button class="ctrl-btn" onclick="setMapLayer('fish',this)">FISHING</button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+          <span>🔴 High Risk</span>
+          <span>🟡 Moderate</span>
+          <span>🟢 Healthy</span>
+          <span>🔵 Fish Zone</span>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📡 LOCATE &amp; SCAN</span></div>
+          <div class="input-row">
+            <input type="text" id="loc-input" class="styled-input" placeholder="Mumbai, Pacific, Great Barrier Reef...">
+            <button class="btn-primary sm" onclick="findOcean()">SCAN</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">🤖 AI THREAT ANALYSIS</span></div>
+          <label class="field-label">Select Detected Threat</label>
+          <select id="pollutant" class="styled-select" onchange="runAI()">
+            <option value="">-- Select Threat Type --</option>
+            <option value="Oil">🛢 Oil Spill (Critical)</option>
+            <option value="Plastic">🧴 Plastic Accumulation</option>
+            <option value="Chemical">☣ Chemical Discharge</option>
+            <option value="Thermal">🌡 Thermal Pollution</option>
+            <option value="Noise">🔊 Noise Pollution</option>
+          </select>
+          <div id="ai-result" class="ai-result hidden">
+            <div class="ai-header">
+              <span class="ai-label">⚡ AI PREDICTION</span>
+              <span id="risk-badge" class="risk-badge"></span>
+            </div>
+            <p id="ai-text"></p>
+            <div id="ai-actions"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">📊 LIVE METRICS</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-val green" id="m-species">124</span>
+              <span class="metric-lbl">Species</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-val amber" id="m-pollution">67%</span>
+              <span class="metric-lbl">Pollution</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-val red" id="m-coral">43%</span>
+              <span class="metric-lbl">Coral Health</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-val cyan" id="m-oxygen">82%</span>
+              <span class="metric-lbl">O₂ Level</span>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <label class="field-label">OVERALL OCEAN HEALTH</label>
+            <div class="health-bar">
+              <div class="health-fill" id="health-fill" style="width:54%"></div>
+              <span class="health-pct" id="health-pct">54%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS TAB -->
+  <div class="tab-panel hidden" id="tab-analytics">
+    <div class="analytics-grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📈 POLLUTION TREND (6 MONTHS)</span></div>
+        <canvas id="pollutionChart" height="170"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🐟 FISH POPULATION</span></div>
+        <canvas id="fishChart" height="170"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🌊 BIODIVERSITY BY ZONE</span></div>
+        <canvas id="bioChart" height="170"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🤖 AI PREDICTIONS</span></div>
+        <div class="predictions-list">
+          <div class="pred-item critical"><span class="pred-dot"></span><div><strong>Gulf of Mexico</strong><p>Pollution expected to rise 18% in 30 days. Immediate containment needed.</p></div></div>
+          <div class="pred-item warning"><span class="pred-dot"></span><div><strong>Bay of Bengal</strong><p>Fish population may decline 12% next quarter due to overfishing pressure.</p></div></div>
+          <div class="pred-item info"><span class="pred-dot"></span><div><strong>Great Barrier Reef</strong><p>Coral recovery improving +7% with current conservation measures in place.</p></div></div>
+          <div class="pred-item critical"><span class="pred-dot"></span><div><strong>Indian Ocean</strong><p>Thermal anomaly: 2.3°C above baseline. Marine migration risk is HIGH.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
