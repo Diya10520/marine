@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OceanGuard AI | Field Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { overflow-y: auto; }
+    .report-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+    .report-hero {
+      text-align: center;
+      padding: 48px 24px 32px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .report-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(0,242,254,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .report-badge {
+      display: inline-block;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      color: var(--cyan-dim);
+      border: 1px solid var(--border);
+      padding: 5px 16px;
+      border-radius: 20px;
+      background: var(--glass);
+      margin-bottom: 16px;
+    }
+    .report-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 4px;
+      text-shadow: 0 0 30px rgba(0,242,254,0.4);
+      margin-bottom: 8px;
+    }
+    .report-title span { color: var(--cyan); }
+    .report-sub {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      letter-spacing: 3px;
+    }
+    .report-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 28px 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    @media (max-width: 800px) {
+      .report-body { grid-template-columns: 1fr; }
+    }
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form-card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      color: var(--cyan);
+      letter-spacing: 2px;
+      font-weight: 700;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .submit-area {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btn-submit {
+      flex: 1;
+      padding: 14px;
+      background: var(--cyan);
+      color: var(--deep);
+      border: none;
+      border-radius: 8px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-submit:hover { background: #16f0d0; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,242,254,0.3); }
+    .btn-back {
+      padding: 14px 20px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 8px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-back:hover { border-color: var(--cyan); color: var(--cyan); }
+    .reports-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .reports-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .reports-card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      color: var(--cyan);
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid rgba(255,75,43,0.3);
+      color: var(--danger);
+      padding: 4px 12px;
+      border-radius: 5px;
+      font-size: 0.65rem;
+      font-family: 'Orbitron', monospace;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-clear:hover { background: rgba(255,75,43,0.1); }
+    .submitted-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 500px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cyan-dim) transparent;
+    }
+    .report-entry {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      border-left: 3px solid var(--cyan);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    .re-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .re-title { font-weight: 700; font-size: 0.9rem; color: #fff; }
+    .re-sev { font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 700; }
+    .re-meta { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 4px; }
+    .re-body { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
+    .empty-reports {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      letter-spacing: 1px;
+    }
+    .report-id-banner {
+      display: none;
+      background: rgba(0,255,136,0.08);
+      border: 1px solid rgba(0,255,136,0.3);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      color: var(--green);
+      letter-spacing: 1px;
+    }
+    .report-id-banner.show { display: block; animation: slideIn 0.3s ease; }
+  </style>
+</head>
+<body>
+
+<!-- BG & bubbles -->
+<div class="dash-bg"></div>
+<div class="dash-bubbles">
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<div class="report-page">
+
+  <!-- NAV -->
+  <nav class="dash-nav">
+    <div class="nav-logo">⬡ OCEANGUARD<span class="logo-ai"> AI</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab" onclick="location.href='index.html'">🗺 MONITOR</button>
+      <button class="nav-tab" onclick="location.href='index.html#analytics'">📊 ANALYTICS</button>
+      <button class="nav-tab active">📝 REPORT</button>
+    </div>
+    <div class="nav-right">
+      <span class="live-dot"></span>
+      <span class="live-text">SYSTEMS ONLINE</span>
+      <button class="btn-exit-sm" onclick="location.href='index.html'">← BACK</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="report-hero">
+    <div class="report-badge">◈ FIELD REPORTING TERMINAL ◈</div>
+    <h1 class="report-title">SUBMIT <span>REPORT</span></h1>
+    <p class="report-sub">FILE YOUR MARINE FIELD OBSERVATIONS TO GLOBAL DATABASE</p>
+  </div>
+
+  <!-- SUCCESS BANNER -->
+  <div style="max-width:1200px;margin:16px auto 0;width:100%;padding:0 32px">
+    <div class="report-id-banner" id="success-banner"></div>
+  </div>
+
+  <!-- BODY -->
+  <div class="report-body">
+
+    <!-- FORM -->
+    <div class="form-card">
+      <div class="form-card-title">📋 FIELD REPORT FORM</div>
+
+      <div class="field-group">
+        <label class="field-label">Officer / Researcher Name</label>
+        <input type="text" id="officer" class="styled-input" placeholder="Enter your name">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Location / Ocean Zone</label>
+        <input type="text" id="report-loc" class="styled-input" placeholder="e.g. Arabian Sea, Sector 7 / Mumbai Coast">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Threat / Waste Type</label>
+        <select id="waste-type" class="styled-select">
+          <option value="Oil Spill">🛢 Oil Spill</option>
+          <option value="Plastic Waste">🧴 Plastic Waste</option>
+          <option value="Chemical Discharge">☣ Chemical Discharge</option>
+          <option value="Coral Bleaching">🪸 Coral Bleaching</option>
+          <option value="Overfishing">🎣 Overfishing Observed</option>
+          <option value="Thermal Pollution">🌡 Thermal Pollution</option>
+          <option value="Noise Pollution">🔊 Noise Pollution</option>
+          <option value="Other">📌 Other</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Severity Level</label>
+        <select id="severity" class="styled-select">
+          <option value="Critical">🔴 Critical — Immediate action required</option>
+          <option value="High">🟠 High — Urgent response needed</option>
+          <option value="Medium">🟡 Medium — Monitor closely</option>
+          <option value="Low">🟢 Low — Routine observation</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Field Observations (detailed)</label>
+        <textarea id="observations" class="styled-textarea" rows="5" placeholder="Describe in detail: what you observed, estimated scale, affected species, visibility conditions, etc."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Recommended Action (optional)</label>
+        <input type="text" id="rec-action" class="styled-input" placeholder="e.g. Deploy containment boom, Alert coast guard...">
+      </div>
+
+      <div class="submit-area">
+        <button class="btn-back" onclick="location.href='index.html'">← BACK</button>
+        <button class="btn-submit" onclick="submitReport()">⬆ FILE REPORT TO DATABASE</button>
+      </div>
+    </div>
+
+    <!-- SUBMITTED REPORTS -->
+    <div class="reports-card">
+      <div class="reports-card-header">
+        <span class="reports-card-title">📂 SUBMITTED REPORTS</span>
+        <button class="btn-clear" onclick="clearReports()">CLEAR ALL</button>
+      </div>
+      <div class="submitted-list" id="submitted-list">
+        <div class="empty-reports" id="empty-msg">No reports filed yet.<br>Submit a field report to see it here.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const SEV_COLORS = { Critical:'#ff4b2b', High:'#f5a623', Medium:'#f5e623', Low:'#00ff88' };
+  let reports = JSON.parse(localStorage.getItem('og_reports') || '[]');
+
+  function renderReports() {
+    const list = document.getElementById('submitted-list');
+    const empty = document.getElementById('empty-msg');
+    if (reports.length === 0) {
+      list.innerHTML = '<div class="empty-reports" id="empty-msg">No reports filed yet.<br>Submit a field report to see it here.</div>';
+      return;
+    }
+    list.innerHTML = reports.map(r => `
+      <div class="report-entry" style="border-left-color:${SEV_COLORS[r.severity]||'var(--cyan)'}">
+        <div class="re-header">
+          <span class="re-title">${r.waste} — ${r.location}</span>
+          <span class="re-sev" style="color:${SEV_COLORS[r.severity]}">${r.severity}</span>
+        </div>
+        <div class="re-meta">By: ${r.officer} &nbsp;·&nbsp; ${r.time} &nbsp;·&nbsp; ID: ${r.id}</div>
+        <div class="re-body">${r.observations}</div>
+        ${r.action ? `<div style="margin-top:6px;font-size:0.75rem;color:var(--cyan-dim)">→ ${r.action}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function submitReport() {
+    const officer = document.getElementById('officer').value.trim();
+    const location = document.getElementById('report-loc').value.trim();
+    const waste = document.getElementById('waste-type').value;
+    const severity = document.getElementById('severity').value;
+    const observations = document.getElementById('observations').value.trim();
+    const action = document.getElementById('rec-action').value.trim();
+
+    if (!officer || !location || !observations) {
+      alert('Please fill in: Officer Name, Location, and Observations.');
+      return;
+    }
+
+    const id = 'OG-' + Date.now().toString().slice(-6);
+    const report = {
+      id, officer, location, waste, severity, observations, action,
+      time: new Date().toLocaleString()
+    };
+    reports.unshift(report);
+    localStorage.setItem('og_reports', JSON.stringify(reports));
+    renderReports();
+
+    // Clear form
+    document.getElementById('officer').value = '';
+    document.getElementById('report-loc').value = '';
+    document.getElementById('observations').value = '';
+    document.getElementById('rec-action').value = '';
+
+    // Show success
+    const banner = document.getElementById('success-banner');
+    banner.textContent = `✅ REPORT FILED SUCCESSFULLY — ID: ${id} — Timestamp: ${report.time}`;
+    banner.classList.add('show');
+    setTimeout(() => banner.classList.remove('show'), 5000);
+  }
+
+  function clearReports() {
+    if (!confirm('Clear all submitted reports?')) return;
+    reports = [];
+    localStorage.removeItem('og_reports');
+    renderReports();
+  }
+
+  renderReports();
+</script>
+</body>
+</html>
